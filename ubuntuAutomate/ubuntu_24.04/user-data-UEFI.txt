@@ -16,8 +16,8 @@ autoinstall:
     geoip: true
   identity:
     hostname: ubuntu-server
-    # password: "Password#99" ($ openssl passwd -6 -salt $(openssl rand -hex 8) "Password#99")
-    password: "$6$9dcb121c7c496f83$IoAOKKUrk6d7C5lDsdlBHrrUFld7hpnytMnWAlu1B2Ikj9XgxukcuAn7JfRHZFkLwZUZuSyRHQ.zflneDaUYN/"
+    # password: "ubuntu" ($ openssl passwd -6 -salt $(openssl rand -hex 8) "ubuntu")
+    password: "$6$a1a6c3cf5a9844ab$UhtM6xqFj6puzYHXHZbX5gf7oFoGwR3i8wtIhHTW/wwzKxdWYOKnTDrmo.WTdXtusHXzE/pcmgzuPtG/ONmEB0"
     realname: "Your RealName"
     username: ubuntu
   kernel:
@@ -34,7 +34,7 @@ autoinstall:
   ssh:
     allow-pw: true
     authorized-keys:
-    - 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEUsTueFuve98oB1DB6eNPdi6kwylPQaRxqJKlv7OZiI
+    - 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFAi+ylGZ/8vyo00lIjYBURZCCqURsbjyr9+3y8sB9gS
       nakao2k@github/95845891 # ssh-import-id gh:nakao2k'
     install-server: true
   storage:
