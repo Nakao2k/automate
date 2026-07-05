@@ -20,19 +20,13 @@ cd ..
 
 # ディレクトリ作成
 mkdir ${isofile}/_auto
-mkdir ${isofile}/_auto/bios
-mkdir ${isofile}/_auto/both
 mkdir ${isofile}/_auto/uefi
 
 # 空ファイルmeta-dataを作成
-touch ${isofile}/_auto/both/meta-data
-touch ${isofile}/_auto/bios/meta-data
 touch ${isofile}/_auto/uefi/meta-data
 
 # user-dataを更新ファイルで上書き
-cp user-data-BOTH.txt  ${isofile}/_auto/both/user-data
-cp user-data-BIOS.txt  ${isofile}/_auto/bios/user-data
-cp user-data-UEFI.txt  ${isofile}/_auto/uefi/user-data
+cp user-data-UEFI-2604.txt  ${isofile}/_auto/uefi/user-data
 
 # 元のgrub.confをバックアップ
 mv ${isofile}/boot/grub/grub.cfg ${isofile}/boot/grub/grub.cfg_${bktime}
