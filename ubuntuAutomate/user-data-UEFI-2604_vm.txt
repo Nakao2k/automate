@@ -35,7 +35,7 @@ autoinstall:
     variant: ''
   locale: ja_JP.UTF-8
   source:
-    id: ubuntu-server-minimal
+    id: ubuntu-server
     search:
       - server
     search_drivers: false
@@ -47,77 +47,62 @@ autoinstall:
       nic1:
         match:
           name: "en*"
+        set-name: eth0
         dhcp4: false
         dhcp6: false
         addresses:
-          - 10.108.138.86/22
+          - 192.168.100.11/24
         routes:
           - to: default
-            via: 10.108.136.1
+            via: 192.168.100.1
         nameservers:
           addresses:
-            - 221.110.33.164
-            - 221.110.33.132
-    wifis:
-      wifi1:
-        match:
-          name: "wl*"
-        optional: true
-        dhcp4: true
-        access-points:
-          "ssid_name":
-            password: "password"
+            - 192.168.100.1
 
   # ストレージ設定（画面停止時にこの構成がデフォルトで表示されます）
   storage:
     config:
       - ptable: gpt
-        path: /dev/nvme0n1
+        path: /dev/sda
         wipe: superblock-recursive
         preserve: false
         name: ''
-        grub_device: false
-        id: disk-nvme0n1
+        grub_device: true
+        id: disk-sda
         type: disk
-      # /dev/nvme0n1p1: EFIシステムパーティション (1GB)
-      - device: disk-nvme0n1
-        size: 1G
-        wipe: superblock
-        flag: boot
+      # /dev/sda1: BIOSブートパーティション (1MB)
+      - device: disk-sda
+        size: 1M
+        flag: bios_grub
         number: 1
         preserve: false
-        grub_device: true
-        path: /dev/nvme0n1p1
+        grub_device: false
+        path: /dev/sda1
         id: partition-0
         type: partition
-      - fstype: fat32
-        volume: partition-0
-        preserve: false
-        id: format-0
-        type: format
-      # /dev/nvme0n1p2: /boot パーティション (2GB)
-      - device: disk-nvme0n1
+      # /dev/sda2: /boot パーティション (2GB)
+      - device: disk-sda
         size: 2G
         wipe: superblock
         number: 2
         preserve: false
         grub_device: false
-        path: /dev/nvme0n1p2
+        path: /dev/sda2
         id: partition-1
         type: partition
       - fstype: ext4
         volume: partition-1
         preserve: false
-        id: format-1
+        id: format-0
         type: format
-      # /dev/nvme0n1p3: LVM用ベースパーティション (残り全容量)
-      - device: disk-nvme0n1
-        size: max
+      # /dev/sda3: LVM用ベースパーティション (残り全容量)
+      - device: disk-sda
+        size: -1
         wipe: superblock
         number: 3
         preserve: false
         grub_device: false
-        path: /dev/nvme0n1p3
+        path: /dev/sda3
         id: partition-2
         type: partition
       - name: ubuntu-vg
@@ -128,7 +113,7 @@ autoinstall:
         type: lvm_volgroup
       - name: ubuntu-lv
         volgroup: lvm_volgroup-0
-        size: max
+        size: -1
         wipe: superblock
         preserve: false
         path: /dev/ubuntu-vg/ubuntu-lv
@@ -137,49 +122,20 @@ autoinstall:
       - fstype: ext4
         volume: lvm_partition-0
         preserve: false
-        id: format-2
-        type: format
-      # /dev/sda1: データ用パーティション（/data）
-      - ptable: gpt
-        path: /dev/sda
-        preserve: true
-        name: ''
-        grub_device: false
-        id: disk-sda
-        type: disk
-      - device: disk-sda
-        number: 1
-        preserve: true
-        path: /dev/sda1
-        id: partition-data
-        type: partition
-      - fstype: ext4
-        volume: partition-data
-        preserve: false
-        id: format-data
+        id: format-1
         type: format
       # マウントマッピング
       - path: /
-        device: format-2
-        id: mount-2
-        type: mount
-      - path: /boot
         device: format-1
         id: mount-1
         type: mount
-      - path: /boot/efi
+      - path: /boot
         device: format-0
         id: mount-0
-        type: mount
-      - path: /data
-        device: format-data
-        id: mount-data
         type: mount
 
   # 追加パッケージ
   packages:
-    - docker.io
-    - docker-compose
     - ansible
 
   ssh:

@@ -35,7 +35,7 @@ autoinstall:
     variant: ''
   locale: ja_JP.UTF-8
   source:
-    id: ubuntu-server-minimal
+    id: ubuntu-server
     search:
       - server
     search_drivers: false
@@ -47,6 +47,7 @@ autoinstall:
       nic1:
         match:
           name: "en*"
+        set-name: eth0
         dhcp4: false
         dhcp6: false
         addresses:
@@ -62,6 +63,7 @@ autoinstall:
       wifi1:
         match:
           name: "wl*"
+        set-name: wlan0
         optional: true
         dhcp4: true
         access-points:
@@ -178,8 +180,6 @@ autoinstall:
 
   # 追加パッケージ
   packages:
-    - docker.io
-    - docker-compose
     - ansible
 
   ssh:
