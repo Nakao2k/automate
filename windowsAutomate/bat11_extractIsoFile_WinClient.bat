@@ -3,13 +3,43 @@ setlocal EnableExtensions EnableDelayedExpansion
 
 set "RESULT=1"
 set "CUSTOM_ISO_DIR=%~dp0custom_iso"
+set "ISO_INPUT="
 set "ISO_PATH="
 
-set /p "ISO_PATH=Enter ISO file name (in custom_iso) or full path: "
-if not defined ISO_PATH (
+echo Select ISO file:
+set "LETTERS=abcdefghijklmnopqrstuvwxyz"
+set /a ISO_TOTAL=0
+set /a ISO_COUNT=0
+for /f "delims=" %%F in ('dir /b /a-d /on "%CUSTOM_ISO_DIR%\*.iso" 2^>nul ^| findstr.exe /i /v /r "^OS_CUSTOM_"') do (
+    set /a ISO_TOTAL+=1
+    if !ISO_TOTAL! LEQ 26 (
+        set /a ISO_COUNT+=1
+        set /a LETTER_INDEX=ISO_COUNT-1
+        call set "ISO_LETTER=%%LETTERS:~!LETTER_INDEX!,1%%"
+        set "ISO_FILE_!ISO_LETTER!=%CUSTOM_ISO_DIR%\%%F"
+        echo [!ISO_LETTER!] %%F
+    )
+)
+if !ISO_TOTAL! GTR 26 echo WARNING: Only the first 26 ISO files are selectable by letter.
+
+set /p "ISO_INPUT=Enter a letter, ISO file name, or full path: "
+if not defined ISO_INPUT (
     echo ERROR: No ISO file was specified.
     goto finish
 )
+
+set "ISO_IS_LETTER="
+for %%L in (a b c d e f g h i j k l m n o p q r s t u v w x y z) do (
+    if /i "!ISO_INPUT!"=="%%L" (
+        set "ISO_IS_LETTER=1"
+        if defined ISO_FILE_%%L set "ISO_PATH=!ISO_FILE_%%L!"
+    )
+)
+if defined ISO_IS_LETTER if not defined ISO_PATH (
+    echo ERROR: No ISO file is assigned to that letter.
+    goto finish
+)
+if not defined ISO_PATH set "ISO_PATH=!ISO_INPUT!"
 
 if not exist "%ISO_PATH%" if exist "%CUSTOM_ISO_DIR%\%ISO_PATH%" set "ISO_PATH=%CUSTOM_ISO_DIR%\%ISO_PATH%"
 if not exist "%ISO_PATH%" (
