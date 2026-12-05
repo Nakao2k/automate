@@ -1,5 +1,14 @@
 #!/bin/bash
 
+# スクリプトのフォルダを基準にcustom_isoフォルダへ移動します
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CUSTOM_ISO_DIR="${SCRIPT_DIR}/custom_iso"
+if [[ ! -d "${CUSTOM_ISO_DIR}" ]]; then
+  echo "ERROR: custom_iso folder not found: ${CUSTOM_ISO_DIR}"
+  exit 1
+fi
+cd "${CUSTOM_ISO_DIR}"
+
 # isoファイルを解凍するディレクトリ
 isofile=`ls -1 ubuntu*.iso | sed -e 's/\.iso$//'`
 

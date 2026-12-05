@@ -7,3 +7,7 @@ windowsAutomate/custom_iso/*.iso
 windowsAutomate/custom_iso/*/*
 !windowsAutomate/custom_iso/*/autounattend.xml
 !windowsAutomate/custom_iso/*/Win10_AutoInstall.ppkg
+
+# Ignore ISO extraction folders and their contents.
+ubuntuAutomate/custom_iso/*.iso
+ubuntuAutomate/custom_iso/*

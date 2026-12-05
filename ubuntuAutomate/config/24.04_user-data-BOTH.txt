@@ -1,0 +1,50 @@
+#cloud-config
+# Rename filename from user-data-typeB.txt to user-data
+# See the autoinstall documentation at:
+# https://canonical-subiquity.readthedocs-hosted.com/en/latest/reference/autoinstall-reference.html
+autoinstall:
+  apt:
+    preserve_sources_list: false
+    mirror-selection:
+      primary:
+        - country-mirror
+        - arches: [i386, amd64]
+          uri: "http://archive.ubuntu.com/ubuntu"
+        - arches: [s390x, arm64, armhf, powerpc, ppc64el, riscv64]
+          uri: "http://ports.ubuntu.com/ubuntu-ports"
+    fallback: abort
+    geoip: true
+  identity:
+    hostname: ubuntu-server
+    # password: "ubuntu" ($ openssl passwd -6 -salt $(openssl rand -hex 8) "ubuntu")
+    password: "$6$a1a6c3cf5a9844ab$UhtM6xqFj6puzYHXHZbX5gf7oFoGwR3i8wtIhHTW/wwzKxdWYOKnTDrmo.WTdXtusHXzE/pcmgzuPtG/ONmEB0"
+    realname: "Your RealName"
+    username: ubuntu
+  kernel:
+    package: linux-generic
+  keyboard:
+    layout: jp
+    toggle: null
+    variant: ''
+  locale: en_US.UTF-8
+  source:
+    # id: ubuntu-server-minimal
+    id: ubuntu-server
+    search_drivers: false
+  ssh:
+    allow-pw: true
+    authorized-keys:
+    - 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFAi+ylGZ/8vyo00lIjYBURZCCqURsbjyr9+3y8sB9gS
+      nakao2k@github/95845891 # ssh-import-id gh:nakao2k'
+    install-server: true
+  interactive-sections:  # Install groups listed here will wait for user input
+   - storage
+  storage:  # This should set the interactive (lvm set) default
+    layout:
+      name: lvm
+      match:
+        size: largest  
+  updates: security
+  user-data:
+    timezone: Asia/Tokyo
+  version: 1

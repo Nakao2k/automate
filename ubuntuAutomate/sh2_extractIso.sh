@@ -3,6 +3,12 @@
 # コマンドの実行内容を表示するため、デバッグモードを有効にします
 set -x
 
+# スクリプトのフォルダを基準に custom_iso フォルダへ移動します
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CUSTOM_ISO_DIR="${SCRIPT_DIR}/custom_iso"
+mkdir "${CUSTOM_ISO_DIR}"
+cd "${CUSTOM_ISO_DIR}"
+
 # 現在のディレクトリにある「ubuntu*.iso」というパターンにマッチする最初のISOファイル名を取得し、その拡張子を除去します
 # 例: ubuntu20.04.iso というファイルがあれば、変数 isofile には "ubuntu20.04" が設定されます
 isofile=$(ls -1 ubuntu*.iso | head -n 1 | sed -e 's/\.iso$//')

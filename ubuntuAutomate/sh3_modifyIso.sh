@@ -1,5 +1,15 @@
 #!/bin/bash
 
+# スクリプトのフォルダを基準にcustom_isoフォルダへ移動します
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CONFIG_DIR="${SCRIPT_DIR}/config"
+CUSTOM_ISO_DIR="${SCRIPT_DIR}/custom_iso"
+if [[ ! -d "${CUSTOM_ISO_DIR}" ]]; then
+  echo "ERROR: custom_iso folder not found: ${CUSTOM_ISO_DIR}"
+  exit 1
+fi
+cd "${CUSTOM_ISO_DIR}"
+
 # isoファイルを解凍するディレクトリ
 isofile=`ls -1 ubuntu*.iso | sed -e 's/\.iso$//'`
 
@@ -28,12 +38,12 @@ touch ${isofile}/_auto/physical/meta-data
 touch ${isofile}/_auto/vm/meta-data
 
 # user-dataを更新ファイルで上書き
-cp user-data-UEFI-2604_physical.txt  ${isofile}/_auto/physical/user-data
-cp user-data-UEFI-2604_vm.txt  ${isofile}/_auto/vm/user-data
+cp "${CONFIG_DIR}/26.04_user-data-UEFI-physical.txt" ${isofile}/_auto/physical/user-data
+cp "${CONFIG_DIR}/26.04_user-data-UEFI-vm.txt" ${isofile}/_auto/vm/user-data
 
 # 元のgrub.confをバックアップ
 mv ${isofile}/boot/grub/grub.cfg ${isofile}/boot/grub/grub.cfg_${bktime}
 
 # grub.confを更新ファイルで上書き
-cp grub_${isover}.cfg ${isofile}/boot/grub/grub.cfg
+cp "${CONFIG_DIR}/${isover}_grub.cfg" ${isofile}/boot/grub/grub.cfg
 
