@@ -3,10 +3,7 @@ windowsAutomate/autounattend_init.xml
 windowsAutomate/autounattend_win2022std_jp.xml.bak
 
 # Ignore ISO extraction folders and their contents, except autounattend.xml.
-windowsAutomate/custom_iso/*.iso
-windowsAutomate/custom_iso/*/*
-!windowsAutomate/custom_iso/*/autounattend.xml
-!windowsAutomate/custom_iso/*/Win10_AutoInstall.ppkg
+windowsAutomate/custom_iso/*
 
 # Ignore ISO extraction folders and their contents.
 ubuntuAutomate/custom_iso/*.iso
