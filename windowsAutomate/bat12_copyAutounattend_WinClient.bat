@@ -62,7 +62,7 @@ set "dest_dir=%dest_root%\!dest_name!"
 for %%F in ("!src_file!") do set "label_name=%%~nF"
 set "label_name=!label_name:autounattend_=!"
 set "copy_ppkg="
-for %%F in ("%xml_dir%\autounattend_Windows1*.xml") do (
+for %%F in ("%xml_dir%\autounattend_Win1*.xml") do (
     if /i "%%~nxF"=="!src_file!" set "copy_ppkg=1"
 )
 
