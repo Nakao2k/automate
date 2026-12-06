@@ -1,78 +1,91 @@
 @echo off
+setlocal EnableDelayedExpansion
 
-echo Select the autounattend XML file:
-echo [A] Windows 10
-echo [B] Windows 10 Home
-echo [C] Windows 10 Pro
-echo [D] Windows 11
-echo [E] Windows 11 Home
-echo [F] Windows 11 Pro
-echo [G] Windows 11 Pro No TPM
-choice /C ABCDEFG /N /M "Select (A-G): "
+set "xml_dir=autounattend"
+set "dest_root=custom_iso"
+set /a count=0
+for %%F in ("%xml_dir%\autounattend_*.xml") do (
+    if exist "%%~fF" (
+        set /a count+=1
+        set "xml[!count!]=%%~nxF"
+        echo [!count!] %%~nxF
+    )
+)
 
-if errorlevel 7 goto copy_win11pro_notpm
-if errorlevel 6 goto copy_win11pro
-if errorlevel 5 goto copy_win11home
-if errorlevel 4 goto copy_win11
-if errorlevel 3 goto copy_win10pro
-if errorlevel 2 goto copy_win10home
-goto copy_win10
+if !count! EQU 0 (
+    echo No XML files found in "%xml_dir%".
+    goto finish
+)
 
-:copy_win10
-set "dest_dir=custom_iso\Windows10_jp"
-set "src_file=autounattend\autounattend_Windows10_jp.xml"
-goto copy_file
+:select_xml
+set "selection="
+set /p "selection=Select an XML file by number: "
+if not defined selection goto finish
+set "src_file="
+for /l %%I in (1,1,!count!) do (
+    if "!selection!"=="%%I" set "src_file=!xml[%%I]!"
+)
+if not defined src_file (
+    echo ERROR: Invalid XML file selection.
+    goto finish
+)
 
-:copy_win10home
-set "dest_dir=custom_iso\Windows10_Home_jp"
-set "src_file=autounattend\autounattend_Windows10_Home_jp.xml"
-goto copy_file
+echo.
+echo Select the destination folder:
+set /a count=0
+for /d %%D in ("%dest_root%\*") do (
+    if exist "%%~fD\" (
+        set /a count+=1
+        set "folder[!count!]=%%~nxD"
+        echo [!count!] %%~nxD
+    )
+)
 
-:copy_win10pro
-set "dest_dir=custom_iso\Windows10_Pro_jp"
-set "src_file=autounattend\autounattend_Windows10_Pro_jp.xml"
-goto copy_file
+if !count! EQU 0 (
+    echo No folders found in "%dest_root%".
+    goto finish
+)
 
-:copy_win11
-set "dest_dir=custom_iso\Windows11_jp"
-set "src_file=autounattend\autounattend_Windows11_jp.xml"
-goto copy_file
+:select_dest
+set "selection="
+set /p "selection=Select a destination folder by number: "
+if not defined selection goto finish
+set "dest_name="
+for /l %%I in (1,1,!count!) do (
+    if "!selection!"=="%%I" set "dest_name=!folder[%%I]!"
+)
+if not defined dest_name (
+    echo Invalid selection.
+    goto select_dest
+)
+set "dest_dir=%dest_root%\!dest_name!"
+for %%F in ("!src_file!") do set "label_name=%%~nF"
+set "label_name=!label_name:autounattend_=!"
+set "copy_ppkg="
+for %%F in ("%xml_dir%\autounattend_Windows1*.xml") do (
+    if /i "%%~nxF"=="!src_file!" set "copy_ppkg=1"
+)
 
-:copy_win11home
-set "dest_dir=custom_iso\Windows11_Home_jp"
-set "src_file=autounattend\autounattend_Windows11_Home_jp.xml"
-goto copy_file
-
-:copy_win11pro
-set "dest_dir=custom_iso\Windows11_Pro_jp"
-set "src_file=autounattend\autounattend_Windows11_Pro_jp.xml"
-goto copy_file
-
-:copy_win11pro_notpm
-set "dest_dir=custom_iso\Windows11_Pro_NoTPM_jp"
-set "src_file=autounattend\autounattend_Windows11_Pro_jp_NoTPM.xml"
-goto copy_file
-
-:copy_file
-
-if not exist "%dest_dir%\" (
-    mkdir "%dest_dir%"
+copy "%xml_dir%\!src_file!" "!dest_dir!\autounattend.xml"
+if errorlevel 1 (
+    echo Autounattend XML copy failed.
+    goto finish
+)
+if defined copy_ppkg (
+    copy "%~dp0Win10_AutoInstall.ppkg" "!dest_dir!\Win10_AutoInstall.ppkg"
     if errorlevel 1 (
-        echo Failed to create destination directory: "%dest_dir%"
+        echo Provisioning package copy failed.
         goto finish
     )
 )
 
-copy "%src_file%" "%dest_dir%\autounattend.xml"
+type nul > "!dest_dir!\LABEL-!label_name!.txt"
 if errorlevel 1 (
-    echo Autounattend XML copy failed.
+    echo Label text file creation failed.
+) else if defined copy_ppkg (
+    echo Autounattend XML, provisioning package, and label file copy completed.
 ) else (
-    copy "%~dp0Win10_AutoInstall.ppkg" "%dest_dir%\Win10_AutoInstall.ppkg"
-    if errorlevel 1 (
-        echo Provisioning package copy failed.
-    ) else (
-        echo Autounattend XML and provisioning package copy completed.
-    )
+    echo Autounattend XML and label file copy completed.
 )
 
 :finish
