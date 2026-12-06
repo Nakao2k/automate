@@ -6,6 +6,14 @@ set "CUSTOM_ISO_DIR=%~dp0custom_iso"
 set "ISO_INPUT="
 set "ISO_PATH="
 
+if not exist "%CUSTOM_ISO_DIR%\" (
+    mkdir "%CUSTOM_ISO_DIR%"
+    if errorlevel 1 (
+        echo ERROR: Could not create folder "%CUSTOM_ISO_DIR%".
+        goto finish
+    )
+)
+
 echo Select ISO file:
 set /a ISO_TOTAL=0
 set /a ISO_COUNT=0
